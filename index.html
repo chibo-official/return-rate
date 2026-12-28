@@ -17,7 +17,7 @@ button{cursor:pointer;font-weight:700}:focus-visible{outline:3px solid var(--mar
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:13px;color:var(--sub);font-weight:700;border-bottom:2px solid var(--ink)}
 .name{text-align:left;position:sticky;left:0;background:var(--bg)}td b{font-weight:900}.tot td{border-top:2px solid var(--ink);font-weight:700}
-.ok{color:var(--good);font-weight:700}[hidden]{display:none!important}
+.ok{color:var(--good);font-weight:700}.tg{display:inline-block;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.4;padding:2px 8px;border-radius:4px;border:1px dashed var(--line);color:var(--sub)}.tg.d{border:1px solid var(--ink);color:var(--ink)}.tg.f{background:var(--ink);border:1px solid var(--ink);color:var(--bg)}#gt small,#et small{display:block;font-size:12px;color:var(--sub)}#mst select{max-width:260px}#mst td,#mst th{text-align:left}[hidden]{display:none!important}
 @media(max-width:600px){table{font-size:14px}.name{white-space:normal;width:34vw;min-width:104px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -43,7 +43,8 @@ nav{display:flex;flex-wrap:wrap;gap:4px}nav a{color:#fff;text-decoration:none;fo
  <p id="find"></p><p class="sub" id="findsub"></p>
  <div class="kp" id="kp"></div>
  <p id="who" class="row" style="gap:4px 12px;margin-top:14px"><span id="upd"></span><button id="b-reload">最新の状態にする</button><span id="me"></span><button id="b-out">ログアウト</button></p>
- <div class="row" style="margin-top:12px"><label>期 <select id="fy"></select></label><label>店舗 <select id="shop"></select></label></div>
+ <div class="row" style="margin-top:12px"><label>期 <select id="fy"></select></label><label>区分 <select id="seg"></select></label><label>店舗 <select id="shop"></select></label></div>
+ <div class="row" style="margin-top:12px"><button id="b-all" style="background:#fff;color:#942343;border:0">集計データをCSVで保存</button><span id="cp0" class="sub" aria-live="polite"></span></div>
 </div></header>
 
 <main id="v-results">
@@ -66,13 +67,13 @@ nav{display:flex;flex-wrap:wrap;gap:4px}nav a{color:#fff;text-decoration:none;fo
  <div id="cw"><svg id="ch" role="img" aria-label="月別の再来店率。数値は下の表にあります"></svg><div id="tip" hidden></div></div>
  <div class="scroll" style="margin-top:10px"><table id="mt"></table></div>
  <p class="sub" id="mn" style="margin-top:8px"></p>
- <div class="row" style="margin-top:10px"><button data-copy="mt">月別の表をコピー</button></div>
+ <div class="row" style="margin-top:10px"><button data-copy="mt">月別の表をコピー</button><button data-csv="mt" data-name="月別">CSVで保存</button></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="in">
  <div class="row sp"><h2>店舗別の実績と目標</h2><div class="row"><label>並び順 <select id="sort"><option value="r">再来店率</option><option value="d">目標との差</option><option value="y">前年比</option><option value="n">対象数</option></select></label><label class="row" style="gap:6px"><input type="checkbox" id="small" style="width:20px;height:20px;accent-color:var(--red)">対象100名未満も表示</label></div></div>
  <div class="scroll" style="margin-top:12px"><table id="st"></table></div>
- <p class="sub" style="margin-top:8px">店舗名を押すと、上のグラフと表がその店舗に切り替わります。複数の店舗に来店された方は各店舗に含むため、合計は全店と一致しません。</p>
- <div class="row" style="margin-top:10px"><button data-copy="st">店舗別の表をコピー</button><span id="cp" class="sub" aria-live="polite"></span></div>
+ <p class="sub" style="margin-top:8px">店舗名を押すと、上のグラフと表がその店舗に切り替わります。複数の店舗に来店された方は各店舗に含むため、合計は全店と一致しません。前年の対象が30名未満の店舗は、前年比を「—」にしています。</p>
+ <div class="row" style="margin-top:10px"><button data-copy="st">店舗別の表をコピー</button><button data-csv="st" data-name="店舗別">CSVで保存</button><span id="cp" class="sub" aria-live="polite"></span></div>
 </div></section>
 </main>
 
@@ -85,17 +86,23 @@ nav{display:flex;flex-wrap:wrap;gap:4px}nav a{color:#fff;text-decoration:none;fo
 <section class="band"><div class="in"><h2 id="eh"></h2>
  <div id="total" style="margin-top:16px"></div><div class="m3" id="m3"></div><p class="sub" id="en"></p></div></section>
 <section class="band" style="padding-top:0"><div class="in">
+ <h2>直営とFCの比較</h2>
+ <div class="scroll" style="margin-top:12px"><table id="gt"></table></div>
+ <p class="sub" style="margin-top:8px">区分の数字は店舗の合計です。同じ月に複数の店舗へ来店された方は、店舗ごとに数えます。前年比には、前年になかった店舗の分も入ります。前年比の下に月がある場合は、その月だけで比べています。</p>
+ <div class="row" style="margin-top:10px"><button data-copy="gt">比較の表をコピー</button><button data-csv="gt" data-name="直営FC比較">CSVで保存</button></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">
  <div class="row sp"><h2>店舗別の判定と打ち手</h2><label class="row" style="gap:6px"><input type="checkbox" id="only" style="width:20px;height:20px;accent-color:var(--red)">要確認のある店舗だけ</label></div>
- <p id="js" style="margin-top:8px"></p><p class="note" id="jb"></p>
+ <p id="js" style="margin-top:8px"></p><p class="note" id="jg"></p><p class="note" id="jb"></p>
  <div class="scroll" style="margin-top:12px"><table id="jt"></table></div>
  <p class="sub" id="jr" style="margin-top:8px"></p>
- <div class="row" style="margin-top:10px"><button data-copy="jt">判定の表をコピー</button><span id="cp3" class="sub" aria-live="polite"></span></div>
+ <div class="row" style="margin-top:10px"><button data-copy="jt">判定の表をコピー</button><button data-csv="jt" data-name="判定と打ち手">CSVで保存</button><span id="cp3" class="sub" aria-live="polite"></span></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="in">
  <div class="row sp"><h2>店舗別の数字</h2><label>並び順 <select id="esort"><option value="tot">再来店会員数</option><option value="reg">新規登録数</option><option value="nr">新規の再来店率</option><option value="er">既存の再来店率</option></select></label></div>
  <div class="scroll" style="margin-top:12px"><table id="et"></table></div>
- <p class="sub" style="margin-top:8px">前年比と前年差は、前年のデータがある月だけで比べます。新規登録数の前年は①の登録日から数えるため、退会された方を含まず、実際より少ない可能性があります。前年の登録が100名未満の店舗は「—」にしています。</p>
- <div class="row" style="margin-top:10px"><button data-copy="et">店舗評価の表をコピー</button><span id="cp2" class="sub" aria-live="polite"></span></div>
+ <p class="sub" style="margin-top:8px">前年比と前年差は、前年のデータがある月だけで比べます。新規登録数の前年は①の登録日から数えるため、退会された方を含まず、実際より少ない可能性があります。前年の登録が100名未満、または前年の再来店会員数が30名未満の店舗は「—」にしています。</p>
+ <div class="row" style="margin-top:10px"><button data-copy="et">店舗評価の表をコピー</button><button data-csv="et" data-name="店舗評価">CSVで保存</button><span id="cp2" class="sub" aria-live="polite"></span></div>
 </div></section>
 </main>
 
@@ -107,12 +114,15 @@ fieldset{border:0;padding:0;margin:0}.ch{display:grid;grid-template-columns:repe
 </style>
 <section class="band"><div class="in">
  <div class="row sp"><h2 id="sh"></h2><span id="saved" class="ok" aria-live="polite"></span></div>
- <p id="ro" class="note" hidden>目標の変更は、更新の権限がある方だけができます。</p>
+ <p id="ro" class="note" hidden>目標と店舗の設定の変更は、更新の権限がある方だけができます。</p>
  <fieldset class="ch" id="mode"><label><input type="radio" name="mode" value="yoy"><span><b>前年比で決める</b><small>前年同月の実績 × 入力した前年比</small></span></label><label><input type="radio" name="mode" value="abs"><span><b>再来店率を直接決める</b><small>入力した再来店率をそのまま目標にする</small></span></label></fieldset>
  <div class="row" style="margin-top:20px"><label for="def"><b id="dl"></b></label><input id="def" type="number" step="0.1" min="0" max="300"><b>%</b><span class="sub">個別に入力しない月と店舗には、この値を使います。</span></div>
  <div class="two"><div><h3>月ごとに変える（全店）</h3><div class="scroll"><table id="tm"></table></div></div><div><h3>店舗ごとに変える</h3><div class="scroll"><table id="ts"></table></div></div></div>
  <p class="sub" style="margin-top:16px">初期値（第22期は47%、第23期以降は前年比106%）は仮の目標です。入力後に「全員に反映する」を押すと、全員の画面に反映されます。</p><div class="row" style="margin-top:12px"><button id="b-clear">この期の目標を初期値に戻す</button></div>
 </div></section>
+<section class="band" style="padding-top:0"><div class="in"><div class="row sp"><h2>店舗の区分とまとめ方</h2><label class="row" style="gap:6px"><input type="checkbox" id="mall" style="width:20px;height:20px;accent-color:var(--red)">来店データのない店舗名も表示</label></div>
+ <p class="sub" style="margin:8px 0 12px;max-width:52em">「まとめ先」を選ぶと、その店舗の数字をまとめ先に合算します。移転や名称変更の前後をつなぐときに使います。「（アプリ利用不可店舗）」「【閉店】」などが付いた名前は、付いていない名前に自動でまとめています。</p>
+ <div class="scroll"><table id="mst"></table></div></div></section>
 <section class="band" style="background:var(--soft)"><div class="in"><h2>計算の条件</h2>
  <div class="row" style="margin-top:14px"><label>判定期間 <select id="win"><option value="1">1か月（翌月まで）</option><option value="2">2か月（翌々月末まで）</option><option value="3">3か月（3か月後の月末まで）</option></select></label><label>来店の数え方 <select id="rule"><option value="0">スタンプまたはクーポン利用</option><option value="1">スタンプのみ</option></select></label></div>
  <p class="sub" style="margin-top:12px;max-width:44em">対象は、当月に来店した既存会員様（登録月が前月以前の方）です。同じ月に何度来店されても1名と数えます。①にないIDは除きます。</p>
@@ -126,6 +136,7 @@ fieldset{border:0;padding:0;margin:0}.ch{display:grid;grid-template-columns:repe
 <script src="config.js"></script>
 <script>
 // 集計の本体（画面に依存しない関数だけを置く）
+const NONE='（店舗名なし）';
 function parseCSV(t){
   const rows=[];let r=[],f='',q=false;
   if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);
@@ -161,7 +172,7 @@ function readFile(buf,name){
     for(let i=1;i<rows.length;i++){const r=rows[i];if(r.length<=Math.max(d,s,c)||!r[id])continue;
       const k=mi(r[d]);if(k===null)continue;
       if(r[d]<a)a=r[d];if(r[d]>b)b=r[d];
-      v.push([r[id],k,r[s].trim()||'（店舗名なし）',r[c]==='スタンプ管理'])}
+      v.push([r[id],k,r[s].trim()||NONE,r[c]==='スタンプ管理'])}
     return{kind:'history',name,v,count:v.length,from:a,to:b};
   }
   return{kind:'unknown',name};
@@ -190,13 +201,15 @@ function aggregate(members,hist,w,stampOnly){
   const add=(k,shop,ok,nw)=>{const m=out[k]??={},c=m[shop]??=[0,0,0,0];c[nw?2:0]++;if(ok)c[nw?3:1]++};
   for(const [id,p] of by){
     const known=members.has(id);if(!known){unk.add(id);continue}
-    const reg=members.get(id)[0];
+    const [reg,home]=members.get(id);
     for(const [k,shops] of p){
       let full=true;for(let j=0;j<=w;j++)if(!cov.has(k+j))full=false;
       if(!full||(reg!==null&&reg>k))continue;
       const nw=reg===k; // 登録した月の来店は「新規」として別に数える
       let ok=false;for(let j=1;j<=w;j++)if(p.has(k+j))ok=true;
-      add(k,'*',ok,nw);for(const s of shops)add(k,s,ok,nw);
+      add(k,'*',ok,nw);
+      // 店舗名が空欄の来店：同じ月にほかの店舗名があれば除き、なければ①の店舗名で補う
+      for(const s of shops){if(s!==NONE)add(k,s,ok,nw);else if(shops.size===1)add(k,home||NONE,ok,nw)}
     }
   }
   return{months:out,unknown:unk.size,ids:by.size};
@@ -220,14 +233,29 @@ function registrations(members,last){
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const CFG=window.APP_CONFIG||{},BASE={win:2,rule:0,jreg:5,jpt:1,t:{}};
-let S=clone(BASE),D={reg:{}},base={S:clone(BASE),D:{reg:{}},rev:0},token=null,edit=false,busy=false,pend=null,dirty=false,fy=null,shop='*',members=null,hist=[],files=[],last='0';
+let S=clone(BASE),D={reg:{}},base={S:clone(BASE),D:{reg:{}},M:{seg:{},alias:{}},rev:0},token=null,edit=false,busy=false,pend=null,dirty=false,fy=null,shop='*',members=null,hist=[],files=[],last='0';
 const pc=v=>v==null?'—':(v*100).toFixed(1)+'%',pt=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'pt',num=n=>n==null?'—':n.toLocaleString('ja-JP');
 const fyOf=k=>Math.floor((k-3)/12),mons=y=>Array.from({length:12},(_,i)=>y*12+3+i),mn=k=>k%12+1+'月',ki=y=>`第${y-2004}期`;
-const V=()=>D[S.win+'-'+S.rule]||{};
-const cell=(k,s)=>V()[k]?.[s]||null;
+// 店舗マスター：区分（直営・FC）と、まとめ先の店舗名
+let M={seg:{},alias:{}},seg='',view=null;
+const OTHER=new Set([NONE,'クーポン消込対象外店舗','新店舗','BT検証用']); // 店舗ではないもの
+const strip=t=>t.trim().replace(/\s*(【(アプリ利用不可|閉店)】|（アプリ利用不可店舗）|（\d{4}\.\d+\.\d+OPEN[)）]+)$/,'').trim();
+const canon=t=>{const a=strip(t);return M.alias[a]||a},segOf=c=>OTHER.has(c)?'':M.seg[c]||'未設定';
+// アプリの店舗名をまとめ先に寄せて合計する。'*'は全店、'@直営'などは区分の合計
+function build(){
+  const raw=D[S.win+'-'+S.rule]||{},v={},reg={},gap=new Set(),names=new Set();
+  const plus=(o,s,c)=>{const e=o[s]??=c.map(()=>0);c.forEach((x,i)=>e[i]+=x)};
+  for(const k in raw){const o=v[k]={};
+    for(const n in raw[k]){const c=raw[k][n];if(n==='*'){o[n]=c;continue}const q=canon(n),g=segOf(q);plus(o,q,c);if(g){plus(o,'@'+g,c);names.add(q)}}
+    const a=raw[k]['*'],b=raw[k][NONE];if(a&&b&&a[2]&&b[2]/a[2]>.2)gap.add(+k)}
+  for(const k in D.reg||{}){const o=reg[k]={};for(const n in D.reg[k]){const c=[D.reg[k][n]];if(n==='*'){plus(o,n,c);continue}const q=canon(n),g=segOf(q);plus(o,q,c);if(g)plus(o,'@'+g,c)}}
+  return view={v,reg,gap,names:[...names].sort((a,b)=>a.localeCompare(b,'ja'))};
+}
+const W=()=>view||build(),V=()=>W().v,cell=(k,s)=>V()[k]?.[s]||null,group=s=>s==='*'||s[0]==='@';
+const scope=()=>shop!=='*'?shop:seg?'@'+seg:'*',label=s=>s==='*'?'全店':s[0]==='@'?s.slice(1)+'の合計':s;
 const rate=c=>c&&c[0]?c[1]/c[0]:null;
 const T=y=>{const t=S.t[y]??={};t.mode??=y>=2027?'yoy':'abs';t.yoy??={def:106,mon:{},shop:{}};t.abs??={def:47,mon:{},shop:{}};return t};
-const target=(k,s)=>{const t=T(fyOf(k)),g=t[t.mode],v=(s==='*'?g.mon[k%12]:g.shop[s])??g.def;if(t.mode==='abs')return v/100;const p=rate(cell(k-12,s));return p==null?null:Math.min(1,p*v/100)};
+const target=(k,s)=>{const t=T(fyOf(k)),g=t[t.mode],v=(group(s)?g.mon[k%12]:g.shop[s])??g.def;if(t.mode==='abs')return v/100;const p=rate(cell(k-12,s));return p==null?null:Math.min(1,p*v/100)};
 // 期の合計：実績は確定月、前年と目標は比べられる月だけで計算
 function sum(y,s){
   const a=mons(y).filter(k=>cell(k,s)),plan=!a.length,ms=plan?mons(y).filter(k=>cell(k-12,s)):a;
@@ -237,20 +265,23 @@ function sum(y,s){
     if(p){pn+=p[0];pc_+=p[1];pm++;if(v){bn+=v[0];bc+=v[1]}}
     if(t!=null){tn+=w[0];ts+=t*w[0];if(v)xc+=v[1]}}
   const r=n?c/n:null,prev=pn?pc_/pn:null,tg=tn?ts/tn:null;
-  return{ms,plan,n:n||null,c:n?c:null,r,prev,yoy:prev&&bn?bc/bn/prev:null,tg,diff:tg!=null&&n?xc/tn-tg:null,pm};
+  return{ms,plan,n:n||null,c:n?c:null,r,prev,yoy:prev&&bn&&pn>=30?bc/bn/prev:null,tg,diff:tg!=null&&n?xc/tn-tg:null,pm};
 }
-const shops=()=>{const s=new Set();for(const m of Object.values(V()))for(const x in m)if(x!=='*')s.add(x);return[...s].sort((a,b)=>a.localeCompare(b,'ja'))};
+const shops=f=>W().names.filter(n=>!f||segOf(n)===f);
 const span=ms=>ms.length?(ms.length>1?mn(ms[0])+'〜'+mn(ms.at(-1)):mn(ms[0])):'';
 const dc=v=>v==null?'—':v>=0?`<span class="ok">達成 ${pt(v)}</span>`:pt(v),yy=v=>v==null?'—':(v*100).toFixed(1)+'%';
 
 // 店舗評価：確定した月だけを合計。前年は比べられる月だけを使う
 function evalOf(y,s){
-  const R=D.reg||{},ms=mons(y).filter(k=>cell(k,s)),z=()=>({n:0,c:0,nn:0,nc:0}),a=z(),b=z(),p=z();let reg=0,ra=0,rp=0,pm=0,rm=0;
+  const R=W().reg,G=W().gap,ms=mons(y).filter(k=>cell(k,s)),z=()=>({n:0,c:0,nn:0,nc:0}),a=z(),b=z(),p=z(),b2=z(),p2=z(),m2=[];let reg=0,ra=0,rp=0,pm=0,cut=0;
   const put=(o,v)=>{o.n+=v[0];o.c+=v[1];o.nn+=v[2];o.nc+=v[3]};
-  for(const k of ms){const v=cell(k,s),q=cell(k-12,s),g=R[k]?.[s]||0,h=R[k-12]?.[s];put(a,v);reg+=g;if(q){put(b,v);put(p,q);pm++}if(h){ra+=g;rp+=h;rm++}}
-  const q=(x,y)=>y?x/y:null,df=(x,y)=>x!=null&&y!=null?x-y:null;
+  for(const k of ms){const v=cell(k,s),q=cell(k-12,s),g=R[k]?.[s]?.[0]||0,h=R[k-12]?.[s]?.[0];put(a,v);reg+=g;
+    if(q){put(b,v);put(p,q);pm++;if(s!=='*'&&(G.has(k)||G.has(k-12)))cut++;else{put(b2,v);put(p2,q);m2.push(k)}}
+    if(h){ra+=g;rp+=h}}
+  const q=(x,y)=>y?x/y:null,df=(x,y)=>x!=null&&y!=null?x-y:null,pt2=p2.c+p2.nc;
   return{ms,...a,reg,tot:a.c+a.nc,avg:ms.length?(a.c+a.nc)/ms.length:null,nr:q(a.nc,a.nn),er:q(a.c,a.n),
-    toty:q(b.c+b.nc,p.c+p.nc),regy:rp>=100?q(ra,rp):null,nd:pm?df(q(b.nc,b.nn),q(p.nc,p.nn)):null,ed:pm?df(q(b.c,b.n),q(p.c,p.n)):null,pm,rm,b,p};
+    toty:pt2>=30?q(b2.c+b2.nc,pt2):null,regy:rp>=100?q(ra,rp):null,nd:p2.nn>=30?df(q(b2.nc,b2.nn),q(p2.nc,p2.nn)):null,ed:p.n>=30?df(q(b.c,b.n),q(p.c,p.n)):null,
+    pm,cut,m2,b,p,b2,p2,gap:s!=='*'&&ms.some(k=>G.has(k))};
 }
 // 判定：前年があれば前年と比べ、なければ率だけ全店平均と比べる（仮の目安）
 const JN={g:'○ 良い',f:'－ 横ばい',c:'△ 要確認',x:'判定なし'};
@@ -262,7 +293,7 @@ function judge(e,all){
     if(n<100)return{k:'x',t:'対象が100名未満'};
     if(e===all||ar==null)return{k:'x',t:'前年データ待ち'};
     const a=c/n,d=a-ar,m=Math.max(S.jpt/100,1.96*Math.sqrt(v(ar,n)));return{k:d>m?'g':d<-m?'c':'f',t:`全店平均差${pt(d)} 横ばいの幅±${(m*100).toFixed(1)}pt`,avg:true}};
-  J.nr=one(e.nn,e.nc,e.b.nn,e.b.nc,e.p.nn,e.p.nc,all.nr);J.er=one(e.n,e.c,e.b.n,e.b.c,e.p.n,e.p.c,all.er);
+  J.nr=one(e.nn,e.nc,e.b2.nn,e.b2.nc,e.p2.nn,e.p2.nc,all.nr);if(e.cut&&e.m2.length&&!J.nr.avg&&J.nr.k!=='x')J.nr.t+=`（${span(e.m2)}で比較）`;J.er=one(e.n,e.c,e.b.n,e.b.c,e.p.n,e.p.c,all.er);
   const act=[];
   if(J.er.k==='c')act.push('配信内容・接客・メニューを確認する');
   if(J.nr.k==='c')act.push('登録時に、2回目に使える特典を案内する');
@@ -274,47 +305,62 @@ function judge(e,all){
   return J;
 }
 const badge=j=>`<span class="j ${j.k}">${JN[j.k]}</span>`;
+const X={}; // 保存・コピー用の表データ
+const tag=c=>{const g=segOf(c);return g?`<span class="tg ${g==='FC'?'f':g==='直営'?'d':''}">${g}</span>`:''};
+const p1=v=>v==null?'':(v*100).toFixed(1);
 function stores(){
-  const x=evalOf(fy,shop),w=S.win,nm=shop==='*'?'全店':shop,none=!x.ms.length,end=['','翌月末','翌々月末','3か月後の月末'][w];
-  $('eh').textContent=`${nm}の評価${none?'':`（${span(x.ms)}の来店分）`}`;
-  if(none){$('total').innerHTML='<p>この期は、確定した実績がまだありません。上の「期」でほかの期を選んでください。</p>';$('m3').innerHTML='';$('en').textContent='';$('et').innerHTML=$('jt').innerHTML='';$('js').textContent=$('jr').textContent='';$('jb').hidden=true;return}
-  const all=evalOf(fy,'*'),J=judge(shop==='*'?all:x,all);
-  $('total').innerHTML=`<div><span>再来店会員数（既存＋新規）</span><br><b>${num(x.tot)}名</b></div><p>月平均${num(Math.round(x.avg))}名、前年比${yy(x.toty)}。当月に来店した会員様のうち、${end}までに再来店した人数です。登録が増えても下がりません。</p>`;
+  const sc=scope(),x=evalOf(fy,sc),w=S.win,none=!x.ms.length,end=['','翌月末','翌々月末','3か月後の月末'][w];
+  $('eh').textContent=`${label(sc)}の評価${none?'':`（${span(x.ms)}の来店分）`}`;
+  if(none){$('total').innerHTML='<p>この期は、確定した実績がまだありません。上の「期」でほかの期を選んでください。</p>';$('m3').innerHTML='';$('en').textContent='';$('et').innerHTML=$('jt').innerHTML=$('gt').innerHTML='';$('js').textContent=$('jr').textContent='';$('jb').hidden=$('jg').hidden=true;X.jt=X.et=X.gt=[];return}
+  const all=evalOf(fy,'*'),J=judge(sc==='*'?all:x,all),cmp=e=>e.cut&&e.m2.length?`（${span(e.m2)}で比較）`:'';
+  $('total').innerHTML=`<div><span>再来店会員数（既存＋新規）</span><br><b>${num(x.tot)}名</b></div><p>月平均${num(Math.round(x.avg))}名、前年比${yy(x.toty)}${x.toty==null?'':cmp(x)}。当月に来店した会員様のうち、${end}までに再来店した人数です。登録が増えても下がりません。</p>`;
   const card=(t,q,v,fx,ex,y,j)=>`<div><h3>${t}</h3>${badge(j)}<p class="sub">${q}</p><b class="big">${v}</b><p class="fx">${fx}<br><b>${ex}</b></p><p class="sub">${y}</p></div>`;
   $('m3').innerHTML=card('新規登録数','会員様を増やせているか',num(x.reg)+'名','登録日がその月の会員数（①の登録日と店舗名）',`${span(x.ms)}の合計 ${num(x.reg)}名`,`前年比 ${yy(x.regy)}`,J.reg)
    +card(`新規会員様の${w}か月以内再来店率`,'登録が次の来店につながっているか',pc(x.nr),`${end}までに再来店した人数 ÷ 登録した月に来店した新規会員数`,`${num(x.nc)} ÷ ${num(x.nn)} ＝ ${pc(x.nr)}`,J.nr.t,J.nr)
    +card(`既存会員様の${w}か月以内再来店率`,'常連の方が離れていないか',pc(x.er),`${end}までに再来店した人数 ÷ 当月に来店した既存会員数`,`${num(x.c)} ÷ ${num(x.n)} ＝ ${pc(x.er)}`,J.er.t,J.er);
-  $('en').textContent=x.pm?'':'再来店の前年比と前年差は、前年の②利用履歴を入れると表示されます。';
-  const Q=shops().map(s=>{const e=evalOf(fy,s);return{s,e}}).filter(q=>q.e.ms.length&&q.e.n+q.e.nn>=100).map(q=>({...q,j:judge(q.e,all)})).sort((a,b)=>b.j.need-a.j.need||b.e.tot-a.e.tot);
-  const nd=Q.filter(q=>q.j.need).length,avg=Q.some(q=>q.j.nr.avg||q.j.er.avg);
-  $('js').innerHTML=`<b>要確認のある店舗は${nd}店舗、ない店舗は${Q.filter(q=>!q.j.need&&!q.j.stop).length}店舗です。</b>`;
-  $('jb').hidden=!avg;$('jb').innerHTML='<b>再来店率の判定は仮の目安です。</b> 前年の②利用履歴がないため、全店平均と比べています。立地によるお客様層の違いも出るため、店舗の評価には使わず、打ち手を探す参考にしてください。前年の②を入れると、自店の前年との比較に切り替わります。';
-  const cl=(j,t)=>`<td>${badge(j)}<small>${t}</small><small>${j.t}</small></td>`;
-  $('jt').innerHTML='<thead><tr><th class="name">店舗</th><th>打ち手の候補</th><th>新規登録数</th><th>新規の再来店率</th><th>既存の再来店率</th></tr></thead><tbody>'+Q.filter(q=>!$('only').checked||q.j.need).map(({s,e,j})=>`<tr><td class="name"><button class="lk" data-s="${esc(s)}">${esc(s)}</button><small>再来店会員数 ${num(e.tot)}名${e.toty==null?'':`（前年比${yy(e.toty)}）`}</small></td><td class="act">${j.act.map(a=>`<div>${a}</div>`).join('')}</td>${cl(j.reg,num(e.reg)+'名')}${cl(j.nr,pc(e.nr))}${cl(j.er,pc(e.er))}</tr>`).join('')+'</tbody>';
+  $('en').textContent=(x.pm?'':'再来店の前年比と前年差は、前年の②利用履歴を入れると表示されます。')+(sc[0]==='@'?' 区分の合計は店舗の合計です。同じ月に複数の店舗へ来店された方は、店舗ごとに数えます。':'');
+  // 区分の比較
+  const cols=['再来店会員数','月平均','前年比','新規登録数','前年比','新規の再来店率','前年差','既存の再来店率','前年差'],mc=(e,t)=>t+(t!=='—'&&e.cut&&e.m2.length?`<small>${span(e.m2)}</small>`:''),vals=e=>[`<b>${num(e.tot)}</b>`,num(Math.round(e.avg)),mc(e,yy(e.toty)),num(e.reg),yy(e.regy),pc(e.nr),mc(e,pt(e.nd)),pc(e.er),pt(e.ed)];
+  const raw=e=>[e.tot,Math.round(e.avg),p1(e.toty),e.reg,p1(e.regy),p1(e.nr),p1(e.nd),p1(e.er),p1(e.ed),span(e.ms),e.cut?span(e.m2)||'比較できる月なし':span(e.ms)],hd=['再来店会員数','月平均','再来店会員数の前年比(%)','新規登録数','新規登録数の前年比(%)','新規の再来店率(%)','新規の前年差(pt)','既存の再来店率(%)','既存の前年差(pt)','対象月','再来店会員数・新規の前年比較に使った月'];
+  const gs=['@直営','@FC','@未設定','*'].map(g=>[g,evalOf(fy,g)]).filter(([,e])=>e.ms.length);
+  $('gt').innerHTML='<thead><tr><th class="name">区分</th><th>店舗数</th>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+gs.map(([g,e])=>{const n=g==='*'?'':shops(g.slice(1)).filter(q=>evalOf(fy,q).ms.length).length;return`<tr${g==='*'?' class="tot"':''}><td class="name">${g==='*'?'全店':g.slice(1)}</td><td>${n}</td>${vals(e).map(v=>`<td>${v}</td>`).join('')}</tr>`}).join('')+'</tbody>';
+  X.gt=[['区分',...hd],...gs.map(([g,e])=>[g==='*'?'全店':g.slice(1),...raw(e)])];
+  const Q=shops(seg).map(s=>{const e=evalOf(fy,s);return{s,e}}).filter(q=>q.e.ms.length&&q.e.n+q.e.nn>=100).map(q=>({...q,j:judge(q.e,all)})).sort((a,b)=>b.j.need-a.j.need||b.e.tot-a.e.tot);
+  const nd=Q.filter(q=>q.j.need).length,avg=Q.some(q=>q.j.nr.avg||q.j.er.avg),cut=Q.some(q=>q.e.cut)||x.gap;
+  $('js').innerHTML=`<b>${seg?seg+'で、':''}要確認のある店舗は${nd}店舗、ない店舗は${Q.filter(q=>!q.j.need&&!q.j.stop).length}店舗です。</b>`;
+  $('jb').hidden=!avg;$('jb').innerHTML='<b>「全店平均差」と出ている判定は仮の目安です。</b> 前年のデータがない店舗は、全店平均と比べています。立地によるお客様層の違いも出るため、店舗の評価には使わず、打ち手を探す参考にしてください。';
+  $('jg').hidden=!cut;$('jg').innerHTML='<b>店舗名が記録されていない月があります。</b> 新規会員様の来店の2割以上で店舗名が空欄の月は、店舗別の再来店会員数と新規の再来店率を前年と比べられないため、比較から除いています。その月の①と②をもう一度取り込むと、①の登録店舗で補って比較できるようになります。';
+  const cl=(j,t)=>`<td>${badge(j)}<small>${t}</small><small>${j.t}</small></td>`,F=Q.filter(q=>!$('only').checked||q.j.need);
+  $('jt').innerHTML='<thead><tr><th class="name">店舗</th><th>区分</th><th>打ち手の候補</th><th>新規登録数</th><th>新規の再来店率</th><th>既存の再来店率</th></tr></thead><tbody>'+F.map(({s,e,j})=>`<tr><td class="name"><button class="lk" data-s="${esc(s)}">${esc(s)}</button><small>再来店会員数 ${num(e.tot)}名${e.toty==null?'':`（前年比${yy(e.toty)}${cmp(e)?'、'+span(e.m2)+'で比較':''}）`}</small></td><td>${tag(s)}</td><td class="act">${j.act.map(a=>`<div>${a}</div>`).join('')}</td>${cl(j.reg,num(e.reg)+'名')}${cl(j.nr,pc(e.nr))}${cl(j.er,pc(e.er))}</tr>`).join('')+'</tbody>';
+  const jn=j=>JN[j.k].replace(/^[○－△] /,'');
+  X.jt=[['店舗','区分','再来店会員数','再来店会員数の前年比(%)','新規登録数','新規登録数の判定','新規登録数の比較','新規の再来店率(%)','新規の判定','新規の比較','既存の再来店率(%)','既存の判定','既存の比較','打ち手の候補'],...F.map(({s,e,j})=>[s,segOf(s),e.tot,p1(e.toty),e.reg,jn(j.reg),j.reg.t,p1(e.nr),jn(j.nr),j.nr.t,p1(e.er),jn(j.er),j.er.t,j.act.join('／')])];
   $('jr').textContent=`新規登録数は前年比${100+S.jreg}%超で「良い」、${100-S.jreg}%未満で「要確認」です。再来店率は、偶然で動く範囲を超えた差だけを「良い」「要確認」としています。基準は「目標の設定」で変えられます。`;
-  const v=$('esort').value,L=shops().map(s=>({s,...evalOf(fy,s)})).filter(e=>e.ms.length&&e.n+e.nn>=100).sort((a,b)=>(b[v]??-1)-(a[v]??-1));
-  $('et').innerHTML='<thead><tr><th class="name">店舗</th><th>再来店会員数</th><th>月平均</th><th>前年比</th><th>新規登録数</th><th>前年比</th><th>新規の再来店率</th><th>前年差</th><th>既存の再来店率</th><th>前年差</th><th>対象月</th></tr></thead><tbody>'+L.map(e=>`<tr><td class="name"><button class="lk" data-s="${esc(e.s)}">${esc(e.s)}</button></td><td><b>${num(e.tot)}</b></td><td>${num(Math.round(e.avg))}</td><td>${yy(e.toty)}</td><td>${num(e.reg)}</td><td>${yy(e.regy)}</td><td>${pc(e.nr)}</td><td>${pt(e.nd)}</td><td>${pc(e.er)}</td><td>${pt(e.ed)}</td><td>${span(e.ms)}</td></tr>`).join('')+'</tbody>';
+  const v=$('esort').value,L=shops(seg).map(s=>({s,...evalOf(fy,s)})).filter(e=>e.ms.length&&e.n+e.nn>=100).sort((a,b)=>(b[v]??-1)-(a[v]??-1));
+  $('et').innerHTML='<thead><tr><th class="name">店舗</th><th>区分</th>'+cols.map(c=>`<th>${c}</th>`).join('')+'<th>対象月</th></tr></thead><tbody>'+L.map(e=>`<tr><td class="name"><button class="lk" data-s="${esc(e.s)}">${esc(e.s)}</button></td><td>${tag(e.s)}</td>${vals(e).map(v=>`<td>${v}</td>`).join('')}<td>${span(e.ms)}</td></tr>`).join('')+'</tbody>';
+  X.et=[['店舗','区分',...hd],...L.map(e=>[e.s,segOf(e.s),...raw(e)])];
 }
 function selects(){
   const nw=new Date(),now=fyOf(nw.getFullYear()*12+nw.getMonth()),ys=new Set([now,now+1]);for(const k in V())ys.add(fyOf(+k));
   const L=[...ys].sort();if(!L.includes(fy))fy=now;
   $('fy').innerHTML=L.map(y=>`<option value="${y}">${ki(y)}（${y}年4月〜${y+1}年3月）</option>`).join('');$('fy').value=fy;
-  const l=shops();if(shop!=='*'&&!l.includes(shop))shop='*';
-  $('shop').innerHTML='<option value="*">全店</option>'+l.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');$('shop').value=shop;
+  const gs=['直営','FC','未設定'].filter(g=>shops(g).length);if(seg&&!gs.includes(seg))seg='';
+  $('seg').innerHTML='<option value="">すべて</option>'+gs.map(g=>`<option>${g}</option>`).join('');$('seg').value=seg;
+  const l=shops(seg);if(shop!=='*'&&!l.includes(shop))shop='*';
+  $('shop').innerHTML=`<option value="*">${seg?seg+'の合計':'全店'}</option>`+l.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');$('shop').value=shop;
   $('win').value=S.win;$('rule').value=S.rule;$('jreg').value=S.jreg;$('jpt').value=S.jpt;
 }
 function hero(){
-  const x=sum(fy,shop),w=S.win+'か月以内再来店率',nm=shop==='*'?'全店':shop;
+  const sc=scope(),x=sum(fy,sc),w=S.win+'か月以内再来店率',nm=label(sc);
   $('find').textContent=!x.ms.length?'この期のデータはまだありません':x.plan?(x.tg==null?'目標の計算には前年データが必要です':`目標は${pc(x.tg)}、前年は${pc(x.prev)}です`):x.diff==null?`再来店率は${pc(x.r)}です`:x.diff>=0?`目標を${Math.abs(x.diff*100).toFixed(1)}ポイント上回っています`:`目標まであと${Math.abs(x.diff*100).toFixed(1)}ポイントです`;
   $('findsub').textContent=`${nm}・${w}${x.ms.length?`・${span(x.ms)}${x.plan?'（前年実績のある月）':'の来店分（確定済み）'}`:''}`;
   $('kp').innerHTML=[['実績',pc(x.r)],['目標',pc(x.tg)],['前年実績',pc(x.prev)],['前年比',yy(x.yoy)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
 }
 function months(){
-  $('mh').textContent='月別の実績と目標'+(shop==='*'?'':'：'+shop);
+  const sc=scope();$('mh').textContent='月別の実績と目標'+(sc==='*'?'':'：'+label(sc));
   let h='<thead><tr><th class="name">来店月</th><th>既存会員様</th><th>再来店</th><th>実績</th><th>前月差</th><th>前年実績</th><th>前年比</th><th>目標</th><th>目標との差</th></tr></thead><tbody>';
-  for(const k of mons(fy)){const c=cell(k,shop),r=rate(c),q=rate(cell(k-1,shop)),p=rate(cell(k-12,shop)),t=target(k,shop);
+  for(const k of mons(fy)){const c=cell(k,sc),r=rate(c),q=rate(cell(k-1,sc)),p=rate(cell(k-12,sc)),t=target(k,sc);
     h+=`<tr><td class="name">${mn(k)}</td><td>${num(c?.[0])}</td><td>${num(c?.[1])}</td><td><b>${pc(r)}</b></td><td>${pt(r!=null&&q!=null?r-q:null)}</td><td>${pc(p)}</td><td>${yy(r!=null&&p?r/p:null)}</td><td>${pc(t)}</td><td>${dc(r!=null&&t!=null?r-t:null)}</td></tr>`}
-  const x=sum(fy,shop);
+  const x=sum(fy,sc);
   if(x.ms.length)h+=`<tr class="tot"><td class="name">${span(x.ms)}計</td><td>${num(x.n)}</td><td>${num(x.c)}</td><td>${pc(x.r)}</td><td>—</td><td>${pc(x.prev)}</td><td>${yy(x.yoy)}</td><td>${pc(x.tg)}</td><td>${dc(x.diff)}</td></tr>`;
   $('mt').innerHTML=h+'</tbody>';
   const part=!x.plan&&x.pm&&x.pm<x.ms.length?` 前年比の合計は、前年実績のある${x.pm}か月分だけで比べています。`:'';
@@ -322,14 +368,14 @@ function months(){
 }
 function shopTable(){
   const by=$('sort').value;
-  const pl=sum(fy,'*').plan;let L=shops().map(s=>({s,...sum(fy,s)})).filter(x=>x.ms.length&&x.plan===pl&&($('small').checked||(x.plan?x.ms.reduce((a,k)=>a+cell(k-12,x.s)[0],0):x.n)>=100));
+  const pl=sum(fy,'*').plan;let L=shops(seg).map(s=>({s,...sum(fy,s)})).filter(x=>x.ms.length&&x.plan===pl&&($('small').checked||(x.plan?x.ms.reduce((a,k)=>a+cell(k-12,x.s)[0],0):x.n)>=100));
   const v={r:x=>x.r??x.prev,d:x=>x.diff,y:x=>x.yoy,n:x=>x.n}[by];L.sort((a,b)=>(v(b)??-9)-(v(a)??-9));
-  $('st').innerHTML='<thead><tr><th class="name">店舗</th><th>既存会員様</th><th>再来店</th><th>実績</th><th>前年実績</th><th>前年比</th><th>目標</th><th>目標との差</th><th>対象月</th></tr></thead><tbody>'+L.map(x=>`<tr><td class="name"><button class="lk" data-s="${esc(x.s)}">${esc(x.s)}</button></td><td>${num(x.n)}</td><td>${num(x.c)}</td><td><b>${pc(x.r)}</b></td><td>${pc(x.prev)}</td><td>${yy(x.yoy)}</td><td>${pc(x.tg)}</td><td>${dc(x.diff)}</td><td>${span(x.ms)}</td></tr>`).join('')+'</tbody>';
+  $('st').innerHTML='<thead><tr><th class="name">店舗</th><th>区分</th><th>既存会員様</th><th>再来店</th><th>実績</th><th>前年実績</th><th>前年比</th><th>目標</th><th>目標との差</th><th>対象月</th></tr></thead><tbody>'+L.map(x=>`<tr><td class="name"><button class="lk" data-s="${esc(x.s)}">${esc(x.s)}</button></td><td>${tag(x.s)}</td><td>${num(x.n)}</td><td>${num(x.c)}</td><td><b>${pc(x.r)}</b></td><td>${pc(x.prev)}</td><td>${yy(x.yoy)}</td><td>${pc(x.tg)}</td><td>${dc(x.diff)}</td><td>${span(x.ms)}</td></tr>`).join('')+'</tbody>';
 }
 let geo=null;
 function chart(){
-  const W=$('ch').clientWidth;if(!W)return;const H=300,l=44,r=14,t=18,b=30,M=mons(fy);
-  const A=M.map(k=>rate(cell(k,shop))),P=M.map(k=>rate(cell(k-12,shop))),G=M.map(k=>target(k,shop)),all=[...A,...P,...G].filter(v=>v!=null);
+  const W=$('ch').clientWidth;if(!W)return;const H=300,l=44,r=14,t=18,b=30,M=mons(fy),sc=scope();
+  const A=M.map(k=>rate(cell(k,sc))),P=M.map(k=>rate(cell(k-12,sc))),G=M.map(k=>target(k,sc)),all=[...A,...P,...G].filter(v=>v!=null);
   let lo=.3,hi=.6;if(all.length){lo=Math.max(0,Math.floor((Math.min(...all)-.02)*20)/20);hi=Math.min(1,Math.ceil((Math.max(...all)+.02)*20)/20)}
   const X=i=>l+(W-l-r)*(i+.5)/12,Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo)),st=hi-lo>.45?.2:hi-lo>.22?.1:.05;let s='';
   for(let v=lo;v<=hi+1e-9;v+=st)s+=`<path d="M${l} ${Y(v)}H${W-r}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--sub)">${Math.round(v*100)}%</text>`;
@@ -352,13 +398,21 @@ function targets(){
   const hd=a=>`<thead><tr><th class="name">${a}</th><th>前年実績</th><th>${yoy?'前年比(%)':'再来店率(%)'}</th><th>目標</th></tr></thead><tbody>`;
   $('tm').innerHTML=hd('来店月')+mons(fy).map(k=>`<tr><td class="name">${mn(k)}</td><td>${pc(rate(cell(k-12,'*')))}</td><td><input type="number" step="0.1" min="0" max="300" id="m-${k%12}" data-m="${k%12}" aria-label="${mn(k)}の目標" placeholder="${g.def}" value="${g.mon[k%12]??''}"></td><td id="mo-${k%12}"></td></tr>`).join('')+'</tbody>';
   $('ts').innerHTML=hd('店舗')+shops().map((s,i)=>`<tr><td class="name">${esc(s)}</td><td>${pc(sum(fy,s).prev)}</td><td><input type="number" step="0.1" min="0" max="300" id="s-${i}" data-s="${esc(s)}" aria-label="${esc(s)}の目標" placeholder="${g.def}" value="${g.shop[s]??''}"></td><td id="so-${i}"></td></tr>`).join('')+'</tbody>';
-  outs();lock();
+  outs();master();lock();
 }
-function lock(){$('ro').hidden=edit;$('up').hidden=!edit;$('b-clear').hidden=!edit;document.querySelectorAll('#v-targets input').forEach(i=>i.disabled=!edit)}
+// 店舗マスターの表：来店データのある店舗名だけを出し、チェックで全店舗名を出す
+function master(){
+  const use=new Set(),reg=new Set();
+  for(const v in D)for(const k in D[v])for(const n in D[v][k])if(n!=='*'){const q=strip(n);if(!OTHER.has(q))(v==='reg'?reg:use).add(q)}
+  const A=[...new Set([...use,...Object.keys(M.alias),...Object.keys(M.seg),...($('mall').checked?reg:[])])].sort((a,b)=>a.localeCompare(b,'ja')),to=A.filter(n=>!M.alias[n]);
+  $('mst').innerHTML='<thead><tr><th class="name">アプリの店舗名</th><th>区分</th><th>まとめ先</th></tr></thead><tbody>'+A.map(n=>{const a=M.alias[n],g=M.seg[a||n]||'',src=Object.values(M.alias).includes(n);
+    return`<tr><td class="name">${esc(n)}</td><td><select data-g="${esc(n)}" aria-label="${esc(n)}の区分"${a?' data-off disabled':''}>${[['','未設定'],['直営','直営'],['FC','FC']].map(([v,t])=>`<option value="${v}"${v===g?' selected':''}>${t}</option>`).join('')}</select></td><td><select data-a="${esc(n)}" aria-label="${esc(n)}のまとめ先"${src?' data-off disabled':''}><option value="">そのまま</option>${to.filter(t=>t!==n).map(t=>`<option${t===a?' selected':''}>${esc(t)}</option>`).join('')}${a&&!to.includes(a)?`<option selected>${esc(a)}</option>`:''}</select></td></tr>`}).join('')+'</tbody>';
+}
+function lock(){$('ro').hidden=edit;$('up').hidden=!edit;$('b-clear').hidden=!edit;document.querySelectorAll('#v-targets input:not(#mall)').forEach(i=>i.disabled=!edit);document.querySelectorAll('#mst select:not([data-off])').forEach(i=>i.disabled=!edit)}
 function outs(){mons(fy).forEach(k=>{$('mo-'+k%12).textContent=pc(target(k,'*'))});const t=T(fy);shops().forEach((s,i)=>{const e=$('so-'+i);if(e)e.textContent=pc(t.mode==='abs'?target(mons(fy)[0],s):sum(fy,s).tg)})}
 function save(){if(edit){dirty=true;bar()}}
 function results(){hero();months();shopTable();chart();stores();}
-function all(){selects();results();targets()}
+function all(){view=null;selects();results();targets()}
 
 $('v-targets').addEventListener('input',e=>{const el=e.target,g=T(fy)[T(fy).mode];if(el.type!=='number')return;
   const v=el.value===''?undefined:+el.value;if(v!==undefined&&!(v>=0&&v<=300))return;
@@ -366,14 +420,32 @@ $('v-targets').addEventListener('input',e=>{const el=e.target,g=T(fy)[T(fy).mode
   if(el.id==='def'){if(v===undefined)return;g.def=v;document.querySelectorAll('#v-targets td input').forEach(i=>i.placeholder=v)}
   else{const o=el.dataset.m!==undefined?g.mon:g.shop,k=el.dataset.m??el.dataset.s;if(v===undefined)delete o[k];else o[k]=v}
   outs();results();save()});
+$('mall').onchange=()=>{master();lock()};
+$('mst').addEventListener('change',e=>{const el=e.target,g=el.dataset.g,a=el.dataset.a;if(g!==undefined){if(el.value)M.seg[g]=el.value;else delete M.seg[g]}else if(a!==undefined){if(el.value)M.alias[a]=el.value;else delete M.alias[a]}else return;all();save()});
 $('mode').addEventListener('change',e=>{T(fy).mode=e.target.value;targets();results();save()});
 $('win').onchange=e=>{S.win=+e.target.value;all();save()};$('rule').onchange=e=>{S.rule=+e.target.value;all();save()};
 $('b-clear').onclick=()=>{delete S.t[fy];all();save()};
-$('fy').onchange=e=>{fy=+e.target.value;results();targets()};$('shop').onchange=e=>{shop=e.target.value;results()};
+$('fy').onchange=e=>{fy=+e.target.value;results();targets()};$('shop').onchange=e=>{shop=e.target.value;results()};$('seg').onchange=e=>{seg=e.target.value;shop='*';selects();results()};
 $('sort').onchange=$('small').onchange=shopTable;$('esort').onchange=$('only').onchange=stores;
 $('et').onclick=$('jt').onclick=e=>{const b=e.target.closest('[data-s]');if(b){shop=b.dataset.s;$('shop').value=shop;results();$('eh').scrollIntoView({block:'start'})}};
 $('st').onclick=e=>{const b=e.target.closest('[data-s]');if(b){shop=b.dataset.s;$('shop').value=shop;results();$('mh').scrollIntoView({block:'start'})}};
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const tx=[...$(b.dataset.copy).rows].map(r=>[...r.cells].map(c=>c.innerText.replace(/\s*\n\s*/g,' ／ ').trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(tx);$('cp').textContent=$('cp2').textContent=$('cp3').textContent='コピーしました。スプレッドシートに貼り付けられます。'}catch(e){$('cp').textContent=$('cp2').textContent=$('cp3').textContent='コピーできませんでした。表を選択してコピーしてください。'}});
+const said=t=>{for(const i of['cp','cp2','cp3','cp0'])$(i).textContent=t};
+const table=id=>X[id]||[...$(id).rows].map(r=>[...r.cells].map(c=>c.innerText.replace(/\s*\n\s*/g,' ').trim()));
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const tx=table(b.dataset.copy).map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(tx);said('コピーしました。スプレッドシートに貼り付けられます。')}catch(e){said('コピーできませんでした。表を選択してコピーしてください。')}});
+function saveCSV(name,rows){
+  const q=v=>{let t=String(v??'');if(typeof v==='string'&&/^[=+@\t]/.test(t))t="'"+t;return/[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+  const d=new Date(),day=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=`${name}_${day}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);said('CSVを保存しました。');
+}
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>saveCSV(`${b.dataset.name}_${ki(fy)}${seg?'_'+seg:''}`,table(b.dataset.csv)));
+// 全期間・全店舗の月別データを1つのCSVにする
+$('b-all').onclick=()=>{
+  const R=W().reg,ks=[...new Set([...Object.keys(V()),...Object.keys(R)])].map(Number).sort((a,b)=>a-b),o=[['年月','期','区分','店舗','新規登録数','既存会員様','既存の再来店','既存の再来店率(%)','既存の前年同月(%)','目標(%)','新規会員様','新規の再来店','新規の再来店率(%)','再来店会員数','備考']];
+  const names=['*','@直営','@FC','@未設定',...shops()];
+  for(const k of ks)for(const n of names){const c=cell(k,n),g=R[k]?.[n]?.[0];if(!c&&!g)continue;const gp=c&&n!=='*'&&W().gap.has(k);
+    o.push([`${Math.floor(k/12)}-${String(k%12+1).padStart(2,'0')}`,ki(fyOf(k)),n==='*'?'全店':n[0]==='@'?n.slice(1):segOf(n),label(n),g??'',c?.[0]??'',c?.[1]??'',p1(rate(c)),p1(rate(cell(k-12,n))),c?p1(target(k,n)):'',c?.[2]??'',c?.[3]??'',c&&c[2]?p1(c[3]/c[2]):'',c?c[1]+c[3]:'',!c?'再来店の集計なし（②未取込または判定期間の途中）':gp?'新規の店舗名に空欄が多い月':''])}
+  saveCSV(`再来店率_集計データ_${S.win}か月判定`,o);
+};
 
 const msg=[];function list(){$('files').innerHTML=[...files,...msg].map(x=>`<li>${esc(x)}</li>`).join('')}
 const tick=()=>new Promise(r=>setTimeout(r,30));
@@ -404,7 +476,7 @@ let dg=0;addEventListener('dragenter',e=>{e.preventDefault();dg++;$('drop').clas
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dg=0;$('drop').classList.remove('on');if(e.dataTransfer.files.length){location.hash='results';take([...e.dataTransfer.files])}});
 function route(){const t=['#targets','#stores'].includes(location.hash)?location.hash.slice(1):'results';for(const v of['results','stores','targets']){$('v-'+v).hidden=v!==t;v===t?$('n-'+v).setAttribute('aria-current','page'):$('n-'+v).removeAttribute('aria-current')}if(t==='results')chart()}
 addEventListener('hashchange',route);
-function bar(){$('bar').hidden=!(pend||dirty);$('b-commit').disabled=$('b-cancel').disabled=busy;$('bmsg').textContent=busy?'保存しています…':[pend?'取り込んだ集計':'',dirty?'目標・条件の変更':''].filter(Boolean).join('と')+'は、まだ自分の画面だけに表示されています。'}
+function bar(){$('bar').hidden=!(pend||dirty);$('b-commit').disabled=$('b-cancel').disabled=busy;$('bmsg').textContent=busy?'保存しています…':[pend?'取り込んだ集計':'',dirty?'設定の変更':''].filter(Boolean).join('と')+'は、まだ自分の画面だけに表示されています。'}
 function toast(t){$('bmsg').textContent=t;$('bar').hidden=false}
 // GASとの通信
 async function api(action,body={}){
@@ -413,24 +485,24 @@ async function api(action,body={}){
   if(!r.ok)throw r;return r;
 }
 function apply(r,keep){
-  base={S:{...clone(BASE),...(r.settings||{})},D:r.data,rev:keep?.set?base.rev:r.rev};edit=r.user.canEdit;
-  if(!keep?.data){D=clone(base.D);pend=null}if(!keep?.set){S=clone(base.S);dirty=false}
+  base={S:{...clone(BASE),...(r.settings||{})},D:r.data,M:r.master||{seg:{},alias:{}},rev:keep?.set?base.rev:r.rev};edit=r.user.canEdit;
+  if(!keep?.data){D=clone(base.D);pend=null}if(!keep?.set){S=clone(base.S);M=clone(base.M);dirty=false}
   $('upd').textContent=r.updated?'集計の更新 '+r.updated:'集計はまだありません';$('me').textContent=r.user.name+(edit?'（更新できます）':'（閲覧）');
   $('login').hidden=true;$('login').style.display='none';$('app').hidden=false;all();route();bar();
 }
-function signOut(m){token=null;edit=false;D={reg:{}};S=clone(BASE);base={S:clone(BASE),D:{reg:{}},rev:0};pend=null;dirty=false;members=null;hist=[];files=[];msg.length=0;list();$('app').hidden=true;$('login').hidden=false;$('login').style.display='';$('lmsg').textContent=m||''}
+function signOut(m){token=null;edit=false;D={reg:{}};S=clone(BASE);M={seg:{},alias:{}};seg='';shop='*';base={S:clone(BASE),D:{reg:{}},M:{seg:{},alias:{}},rev:0};pend=null;dirty=false;members=null;hist=[];files=[];msg.length=0;list();$('app').hidden=true;$('login').hidden=false;$('login').style.display='';$('lmsg').textContent=m||''}
 async function commit(){
   if(busy)return;busy=true;bar();
   try{
     if(pend){const r=await api('saveData',{data:pend});pend=null;apply(r,{set:dirty});msg.length=0;msg.push('全員に反映しました。');list()}
-    if(dirty){const r=await api('saveSettings',{settings:S,rev:base.rev});dirty=false;apply(r)}
+    if(dirty){const r=await api('saveSettings',{settings:S,master:M,rev:base.rev});dirty=false;apply(r)}
     busy=false;bar();$('saved').textContent='全員に反映しました';setTimeout(()=>$('saved').textContent='',4000);
   }catch(e){busy=false;bar();if(e.code==='login')relogin();else toast(e.message||'保存できませんでした。もう一度お試しください。')}
 }
 // 期限切れのときは、入力中の内容を残したままログインし直す
 function relogin(){$('login').hidden=false;$('login').style.display='';$('app').hidden=true;$('lmsg').textContent='ログインの有効期限が切れました。もう一度ログインすると、続きから操作できます。'}
 $('b-commit').onclick=commit;
-$('b-cancel').onclick=()=>{S=clone(base.S);D=clone(base.D);pend=null;dirty=false;members=null;hist=[];files=[];last='0';msg.length=0;list();all();bar();$('b-reload').click()};
+$('b-cancel').onclick=()=>{S=clone(base.S);M=clone(base.M);D=clone(base.D);pend=null;dirty=false;members=null;hist=[];files=[];last='0';msg.length=0;list();all();bar();$('b-reload').click()};
 $('b-reload').onclick=async()=>{if(busy)return;busy=true;$('upd').textContent='読み込んでいます…';try{const r=await api('load');busy=false;apply(r,{data:!!pend,set:dirty})}catch(e){busy=false;if(e.code==='login')relogin();else if(e.code==='forbidden')signOut(e.message);else $('upd').textContent=e.message}};
 $('b-out').onclick=()=>{try{google.accounts.id.disableAutoSelect()}catch(e){}signOut('ログアウトしました。')};
 addEventListener('beforeunload',e=>{if(pend||dirty)e.preventDefault()});
